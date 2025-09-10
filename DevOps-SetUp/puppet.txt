@@ -1,0 +1,76 @@
+                  ****************MASTER SETUP**************************
+sudo apt update -y && sudo apt upgrade -y
+sudo hostnamectl set-hostname puppetmaster
+
+sudo nano /etc/hosts
+<MASTER_PRIVATE_IP> puppetmaster
+
+sudo apt install -y openjdk-17-jdk
+java -version
+
+wget https://apt.puppet.com/puppet8-release-jammy.deb
+sudo dpkg -i puppet8-release-jammy.deb
+sudo apt update -y
+sudo apt install -y puppetserver
+
+sudo nano /etc/default/puppetserver
+JAVA_ARGS="-Xms512m -Xmx512m"
+
+sudo nano /etc/puppetlabs/puppet/puppet.conf
+[main]
+certname = puppetmaster
+server = puppetmaster
+environment = production
+runinterval = 1h
+
+sudo systemctl enable puppetserver
+sudo systemctl start puppetserver
+sudo systemctl status puppetserver -l
+
+
+
+
+
+
+                        ****************PUPPETAGENT***************************
+
+sudo apt update -y && sudo apt upgrade -y
+sudo hostnamectl set-hostname agent1
+
+sudo nano /etc/hosts
+<MASTER_PRIVATE_IP> puppetmaster
+
+wget https://apt.puppet.com/puppet8-release-jammy.deb
+sudo dpkg -i puppet8-release-jammy.deb
+sudo apt update -y
+sudo apt install -y puppet-agent
+
+sudo nano /etc/puppetlabs/puppet/puppet.conf
+[main]
+certname = agent1
+server = puppetmaster
+environment = production
+
+sudo /opt/puppetlabs/bin/puppet resource service puppet ensure=running enable=true
+sudo /opt/puppetlabs/bin/puppet agent -t
+
+                        ###########ON-MASTER########
+sudo /opt/puppetlabs/bin/puppetserver ca list
+sudo /opt/puppetlabs/bin/puppetserver ca sign --all
+                         ###########ON-AGENT########
+sudo /opt/puppetlabs/bin/puppet agent -t
+
+                         ###########ON-MASTER########
+sudo nano /etc/puppetlabs/code/environments/production/manifests/site.pp
+node 'agent1' {
+  file { '/tmp/hello.txt':
+    ensure  => file,
+    content => "Hello from Puppet Master!\n",
+  }
+}
+
+
+                         ###########ON-AGENT########
+sudo /opt/puppetlabs/bin/puppet agent -t
+
+
