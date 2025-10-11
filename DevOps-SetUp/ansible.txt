@@ -1,0 +1,105 @@
+            *******************ON MASTER**************
+sudo hostnamectl set-hostname ansible controller
+sudo su -
+ssh-keygen
+ls-la->cd .ssh->ll authorized keys,id_rsa,id_rsa.pub(this will be shown)
+cat id_rsa.pub
+ssh-lsa AAbcpmoooksm
+|
+|
+|            ******************ON Agent***************
+| sudo hostnamectl set-hostname host
+| sudo su -
+| pwd->ls -la->cd .ssh->ll->vim authorizedkey
+|=>>>ssh-lsa AAbcpmoooksm(PASTE HERE!!... FROM the Master) 
+
+
+            ***************ON MASTER***************
+ssh -i id_rsa ubuntu@<agentIP>(Now u can connect agent form the master )
+
+            *******************Inventory File*******************
+
+PATH=>> sudo nano /etc/ansible/hosts/inventory_intermediate.ini
+
+[web]
+52.23.174.69
+52.23.174.70
+
+[db]
+52.23.175.10
+52.23.175.11
+
+[all:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/id_ed25519
+
+
+**********TEST********
+ansible web -i inventory_intermediate.ini -m ping
+ansible db -i inventory_intermediate.ini -m ping
+
+
+************Playbook*************
+---
+- name: Test connectivity to all hosts
+  hosts: all
+  tasks:
+    - name: Ping each host
+      ping:
+
+**************Check it!...**************
+ansible-playbook -i inventory_intermediate.ini ping_hosts.yml
+
+**********Optional***************
+install_nginx.yml
+
+---
+- name: Install Nginx on Web Servers
+  hosts: web
+  become: yes
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Start and enable Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+********TEST*************
+ansible-playbook -i inventory_intermediate.ini install_nginx.yml
+
+****************Ansible Collections*******************
+
+ansible-galaxy collection install community.general
+community.general
+
+---
+- name: Create user using community.general collection
+  hosts: all
+  become: yes
+  tasks:
+    - name: Add a new user
+      community.general.user:
+        name: devops
+        state: present
+
+******Run it***********
+
+ansible-playbook -i inventory.ini playbooks/create_user.yml
+
+*******Structure of a Collection*******
+
+Contains:
+plugins/ → modules, inventory plugins, lookup plugins
+roles/ → pre-defined roles
+playbooks/ → sample playbooks
+README.md → documentation
+
