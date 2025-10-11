@@ -74,3 +74,228 @@ http://<your-ec2-public-ip>/nagios
 
 Username: nagiosadmin
 Password: (the one you created)
+
+     			************************How To Monitor****************************************
+
+
+				******Create a File in this Path***********
+
+sudo nano /usr/local/nagios/etc/objects/myhosts.cfg
+
+define host{
+    use                     linux-server          ; Template with default settings
+    host_name               test-server
+    alias                   Test Server
+    address                 192.168.1.10
+}
+
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     PING
+    check_command           check_ping!100.0,20%!500.0,60%
+}
+
+*********Monitor SSH Service************
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     SSH Service
+    check_command           check_ssh
+}
+
+
+
+***********Monitor HTTP / Web Server******888
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     HTTP Service
+    check_command           check_http!-H 192.168.1.10
+}
+
+******************Monitor HTTPS (SSL Certificate Expiry)*************8
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     HTTPS Service
+    check_command           check_http!-S
+}
+
+************Monitor Disk Usage***********88
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     Disk Usage
+    check_command           check_disk!20%!10%!/
+}
+
+***************Monitor CPU Load***********
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     CPU Load
+    check_command           check_load!5.0,4.0,3.0!10.0,6.0,4.0
+}
+
+***************Monitor Memory Usage***************
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     Memory Usage
+    check_command           check_nrpe!check_mem
+}
+
+
+**************Monitor System Uptime**************8
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     Memory Usage
+    check_command           check_nrpe!check_mem
+}
+
+****************Monitor System Uptime**************
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     System Uptime
+    check_command           check_nrpe!check_uptime
+}
+
+
+********************Monitor Number of Logged-In Users**************
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     Logged-in Users
+    check_command           check_nrpe!check_users
+}
+
+**************Monitor Process Count**************
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     SSH Process
+    check_command           check_procs!sshd
+}
+
+***************Monitor MySQL Database*************8
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     MySQL Database
+    check_command           check_mysql!root!password
+}
+
+*************Monitor FTP Service*************88
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     FTP Service
+    check_command           check_ftp
+}
+
+*****************Monitor SMTP / Mail Server***************8
+
+define service{
+    use                     generic-service
+    host_name               mail-server
+    service_description     SMTP Service
+    check_command           check_smtp
+}
+
+*******************Monitor DNS Resolution**************
+
+define service{
+    use                     generic-service
+    host_name               dns-server
+    service_description     DNS Check
+    check_command           check_dns!google.com
+}
+
+*********************Monitor Port Availability (Custom TCP)****************88
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     TCP Port 8080
+    check_command           check_tcp!8080
+}
+
+****************Monitor File Size****************8
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     Log File Size
+    check_command           check_file_size!/var/log/syslog!100MB!500MB
+}
+
+*************Monitor Folder Existence************8
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     Folder Check
+    check_command           check_nrpe!check_dir
+}
+
+
+*********************Monitor Swap Usage*************8
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     Swap Usage
+    check_command           check_nrpe!check_swap
+}
+
+******************Monitor Network Bandwidth****************
+
+define service{
+    use                     generic-service
+    host_name               test-server
+    service_description     Network Bandwidth
+    check_command           check_nrpe!check_iftraffic
+}
+
+
+**************Send Email Notifications*******************
+
+define contact{
+    contact_name            admin
+    alias                   System Admin
+    service_notification_period  24x7
+    service_notification_options  w,u,c,r
+    service_notification_commands notify-service-by-email
+    email                   admin@example.com
+}
+
+
+
+
+				*********************Tell Nagios to include this new file*****************
+sudo nano /usr/local/nagios/etc/nagios.cfg
+
+
+			*****************Add this File At Bottom***************8
+cfg_file=/usr/local/nagios/etc/objects/myhosts.cfg
+
+
+****************Test the configuration*************
+sudo /usr/local/nagios/bin/nagios -v /usr/local/nagios/etc/nagios.cfg
+
+************Restart Nagios*************8
+sudo systemctl restart nagios
